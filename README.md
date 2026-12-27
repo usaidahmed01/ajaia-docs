@@ -31,3 +31,8 @@ Open http://localhost:3000.
 cd backend
 uv run python -m pytest
 ```
+
+```bash
+cd frontend
+npm test
+```

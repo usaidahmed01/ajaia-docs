@@ -2,7 +2,7 @@
 
 A lightweight collaborative document editor for the Ajaia AI-Native Full Stack Developer assignment.
 
-**Status:** Phase 0 works locally; its deployment check is still to do. "Ajaia Docs" is a working name.
+**Status:** Phases 0 and 1 are built and tested locally. The backend is live on Vercel; the frontend deployment is next. "Ajaia Docs" is a working name.
 
 ## 1. The product in one paragraph
 
@@ -285,6 +285,8 @@ Kept up to date while building so the final note is true. **Usaid should reword 
 | Extra feature | Suggest and approve, version history or AI assistant | Usaid approved the plan with Suggest and approve |
 
 **Problem found:** the first Postgres driver, `psycopg`, was blocked by Windows Application Control on the build machine. We kept that protection on and switched to `pg8000`, a pure Python driver, with Supabase's certificate verified.
+
+**Checks that shaped the code:** a lost server reply could have shown a false conflict, so a repeated save of the same content now counts as saved. Two saves sent at the same moment were tested on Supabase: one succeeds and the other is refused.
 
 **Way of working:** Usaid asked for one phase at a time, with his approval before the next, and commits after each meaningful piece.
 
