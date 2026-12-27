@@ -13,7 +13,7 @@ def people(sign_in):
 
 @pytest.fixture
 def document_id(people):
-    """Sara's document: Omar can edit, Ben can view, Lina has no access."""
+    """Sara's document: Omar can edit, Ben can only view, Lina has no access."""
     document_id = create(people["sara"])["id"]
     assert share(people["sara"], document_id, "omar", "editor").status_code == 200
     assert share(people["sara"], document_id, "ben", "viewer").status_code == 200

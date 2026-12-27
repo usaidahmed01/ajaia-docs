@@ -65,3 +65,27 @@ class DocumentShare(Base):
 
     document: Mapped[Document] = relationship()
     user: Mapped[User] = relationship()
+
+
+class Suggestion(Base):
+    """A proposed new version of a document, waiting for the owner's decision."""
+
+    __tablename__ = "suggestions"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    document_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("documents.id", ondelete="CASCADE"), index=True
+    )
+    author_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"), index=True)
+    # The version the author started from. The content is kept too, so the
+    # comparison stays correct after the document moves on.
+    base_version: Mapped[int]
+    base_content: Mapped[dict[str, Any]] = mapped_column(JSON)
+    content: Mapped[dict[str, Any]] = mapped_column(JSON)
+    note: Mapped[str] = mapped_column(String(500), default="")
+    status: Mapped[str] = mapped_column(String(20), default="pending")
+    created_at: Mapped[datetime] = mapped_column(UtcDateTime, default=utc_now)
+    resolved_at: Mapped[datetime | None] = mapped_column(UtcDateTime)
+
+    document: Mapped[Document] = relationship()
+    author: Mapped[User] = relationship()

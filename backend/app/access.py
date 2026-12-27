@@ -11,6 +11,7 @@ from app.models import Document, DocumentShare, User
 
 class Role(StrEnum):
     VIEWER = "viewer"
+    SUGGESTER = "suggester"
     EDITOR = "editor"
     OWNER = "owner"
 
@@ -19,14 +20,16 @@ class ShareRole(StrEnum):
     """Roles an owner can give. Ownership itself cannot be shared."""
 
     VIEWER = Role.VIEWER
+    SUGGESTER = Role.SUGGESTER
     EDITOR = Role.EDITOR
 
 
 # Each role can do everything the roles before it can.
-RANKING = [Role.VIEWER, Role.EDITOR, Role.OWNER]
+RANKING = [Role.VIEWER, Role.SUGGESTER, Role.EDITOR, Role.OWNER]
 
 DENIED = {
-    Role.EDITOR: "You can read this document, but you cannot edit it.",
+    Role.SUGGESTER: "You can only read this document.",
+    Role.EDITOR: "You do not have permission to edit this document.",
     Role.OWNER: "Only the owner can do this.",
 }
 

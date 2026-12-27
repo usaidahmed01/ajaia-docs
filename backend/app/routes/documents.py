@@ -2,15 +2,15 @@ import uuid
 from pathlib import PurePath
 
 from fastapi import APIRouter, UploadFile
-from sqlalchemy import select, update
-from sqlalchemy.orm import defer, joinedload
+from sqlalchemy import func, select, update
+from sqlalchemy.orm import Session, defer, joinedload
 
 from app.access import Role, open_document
 from app.auth import CurrentUser, DbSession
 from app.content import InvalidContent, clean_document, empty_document
 from app.errors import AppError
 from app.importing import MAX_FILE_BYTES, ImportFailed, import_file
-from app.models import Document, DocumentShare, utc_now
+from app.models import Document, DocumentShare, Suggestion, utc_now
 from app.schemas import (
     MAX_TITLE_LENGTH,
     DocumentContentIn,
@@ -20,25 +20,43 @@ from app.schemas import (
     DocumentTitleIn,
     ImportResult,
     SaveResult,
+    SuggestionStatus,
     tidy_title,
 )
 
 router = APIRouter(prefix="/api/documents", tags=["documents"])
 
 
-def to_summary(document: Document, role: Role) -> DocumentSummary:
+def count_pending(db: Session, document_ids: list[uuid.UUID]) -> dict[uuid.UUID, int]:
+    rows = db.execute(
+        select(Suggestion.document_id, func.count())
+        .where(
+            Suggestion.document_id.in_(document_ids),
+            Suggestion.status == SuggestionStatus.PENDING,
+        )
+        .group_by(Suggestion.document_id)
+    )
+    return {document_id: count for document_id, count in rows}
+
+
+def to_summary(
+    document: Document, role: Role, pending: dict[uuid.UUID, int] | None = None
+) -> DocumentSummary:
     return DocumentSummary(
         id=document.id,
         title=document.title,
         owner=document.owner,
         role=role,
         updated_at=document.updated_at,
+        pending_suggestions=(pending or {}).get(document.id, 0),
     )
 
 
-def to_document(document: Document, role: Role) -> DocumentOut:
+def to_document(
+    document: Document, role: Role, pending: dict[uuid.UUID, int] | None = None
+) -> DocumentOut:
     return DocumentOut(
-        **to_summary(document, role).model_dump(),
+        **to_summary(document, role, pending).model_dump(),
         content=document.content,
         version=document.version,
     )
@@ -51,7 +69,7 @@ def list_documents(user: CurrentUser, db: DbSession) -> DocumentList:
         .where(Document.owner_id == user.id)
         .options(joinedload(Document.owner), defer(Document.content))
         .order_by(Document.updated_at.desc())
-    )
+    ).all()
     shared = db.execute(
         select(Document, DocumentShare.role)
         .join(DocumentShare, DocumentShare.document_id == Document.id)
@@ -59,8 +77,9 @@ def list_documents(user: CurrentUser, db: DbSession) -> DocumentList:
         .options(joinedload(Document.owner), defer(Document.content))
         .order_by(Document.updated_at.desc())
     )
+    pending = count_pending(db, [item.id for item in owned])
     return DocumentList(
-        owned=[to_summary(item, Role.OWNER) for item in owned],
+        owned=[to_summary(item, Role.OWNER, pending) for item in owned],
         shared=[to_summary(item, Role(role)) for item, role in shared],
     )
 
@@ -98,7 +117,10 @@ def import_document(
 def read_document(
     document_id: uuid.UUID, user: CurrentUser, db: DbSession
 ) -> DocumentOut:
-    return to_document(*open_document(db, document_id, user))
+    document, role = open_document(db, document_id, user)
+    can_review = role in (Role.EDITOR, Role.OWNER)
+    pending = count_pending(db, [document.id]) if can_review else None
+    return to_document(document, role, pending)
 
 
 @router.patch("/{document_id}")

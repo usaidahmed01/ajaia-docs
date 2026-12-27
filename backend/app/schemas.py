@@ -2,6 +2,7 @@
 
 import uuid
 from datetime import datetime
+from enum import StrEnum
 from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -51,6 +52,8 @@ class DocumentSummary(BaseModel):
     owner: UserOut
     role: Role
     updated_at: datetime
+    # Shown to people who can edit. Always 0 for everyone else.
+    pending_suggestions: int = 0
 
 
 class DocumentOut(DocumentSummary):
@@ -84,3 +87,30 @@ class ShareOut(BaseModel):
 
     user: UserOut
     role: ShareRole
+
+
+class SuggestionStatus(StrEnum):
+    PENDING = "pending"
+    ACCEPTED = "accepted"
+    REJECTED = "rejected"
+
+
+class SuggestionIn(BaseModel):
+    content: dict[str, Any]
+    base_version: int = Field(ge=1)
+    note: str = Field(default="", max_length=500)
+
+
+class SuggestionSummary(BaseModel):
+    id: uuid.UUID
+    author: UserOut
+    note: str
+    status: SuggestionStatus
+    # True when the document changed after the author started.
+    is_outdated: bool
+    created_at: datetime
+
+
+class SuggestionOut(SuggestionSummary):
+    base_content: dict[str, Any]
+    content: dict[str, Any]
