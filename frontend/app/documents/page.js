@@ -132,7 +132,7 @@ function DocumentSection({ title, documents, emptyText, onDelete }) {
     <section aria-label={title}>
       <h2 className="mb-3 text-sm font-semibold text-muted">{title}</h2>
       {documents.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-line px-5 py-10 text-center text-muted">
+        <p className="rounded-xl border border-dashed border-[#b4bdcb] px-5 py-10 text-center text-muted">
           {emptyText}
         </p>
       ) : (
