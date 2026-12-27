@@ -1,6 +1,31 @@
 # Ajaia Docs
 
-A lightweight collaborative document editor. Work in progress: see [the build plan](docs/PLAN.md).
+A lightweight document editor for teams. Write, import and share documents, and let people **suggest changes that you approve**.
+
+**Live app:** https://ajaia-docs-six-brown.vercel.app
+
+![Reviewing a suggestion](docs/screenshots/5-review.jpg)
+
+More detail: [architecture](docs/ARCHITECTURE.md), [how AI was used](docs/AI_WORKFLOW.md), [submission summary](SUBMISSION.md).
+
+## Try it
+
+Pick a person on the sign-in page. There are no passwords. The sample "Product launch plan" shows every role:
+
+| Person | Role | What they can do |
+| --- | --- | --- |
+| Sara | Owner | Edit, share, delete, and accept or reject suggestions |
+| Omar | Editor | Edit and rename the document |
+| Lina | Suggester | Propose changes. The document changes only if the owner accepts. |
+| Ben | Viewer | Read only |
+
+To see two people at once, open the second one in a private window. This is a public demo, so please do not add private information.
+
+## Supported files
+
+Upload a `.txt`, `.md` or `.docx` file, up to 2 MB, to turn it into an editable document. Headings, bold, italic, underline and lists are kept. Images are left out, table rows become lines of text, and links keep only their text. The app tells you when something was left out.
+
+Try it with the files in [`samples`](samples).
 
 ## Run locally
 
@@ -23,37 +48,13 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000.
-
-## Roles
-
-| Role | What they can do |
-| --- | --- |
-| Owner | Edit, share, delete, and accept or reject suggestions |
-| Editor | Edit and rename the document |
-| Suggester | Propose changes. The document changes only if the owner accepts. |
-| Viewer | Read only |
-
-The four demo users are listed on the sign-in page and need no password. The sample "Product launch plan" shows every role:
-
-- **Sara** owns it and has one suggestion to review.
-- **Omar** can edit it.
-- **Lina** can suggest changes.
-- **Ben** can only read it.
-
-To see two people at once, open the second one in a private window.
+Open http://localhost:3000. The API reference is at http://localhost:3000/api/docs.
 
 To delete every document and bring the samples back, run this in `backend`:
 
-```
+```bash
 uv run python -m app.seed --reset
 ```
-
-## Supported files
-
-Upload a `.txt`, `.md` or `.docx` file, up to 2 MB, to turn it into an editable document. Headings, bold, italic, underline and lists are kept. Images are left out, table rows become lines of text, and links keep only their text. The app tells you when something was left out.
-
-Try it with the files in [`samples`](samples).
 
 ## Tests
 
@@ -65,4 +66,27 @@ uv run python -m pytest
 ```bash
 cd frontend
 npm test
+```
+
+## Deploy
+
+The app runs as two Vercel projects from this repository, plus a Postgres database.
+
+| Project folder | Environment variable | Value |
+| --- | --- | --- |
+| `backend` | `DATABASE_URL` | Postgres connection string. For Supabase, use the transaction pooler. |
+| `backend` | `SESSION_SECRET` | A long random value that signs the session cookie |
+| `frontend` | `BACKEND_URL` | Address of the deployed backend, without a trailing slash |
+
+Before the first visit, put the same `DATABASE_URL` in `backend/.env` and run `uv run python -m app.seed` to create the tables and demo users.
+
+## Project layout
+
+```text
+frontend/app          Pages
+frontend/components   Interface parts
+frontend/lib          Autosave, document comparison and API calls
+backend/app           API, access rules, file import and database tables
+backend/tests         API tests
+samples               Files to try the upload with
 ```

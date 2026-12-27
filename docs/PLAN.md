@@ -2,7 +2,7 @@
 
 A lightweight collaborative document editor for the Ajaia AI-Native Full Stack Developer assignment.
 
-**Status:** Phases 0 to 5 are built. Submission is next. "Ajaia Docs" is a working name.
+**Status:** this is the plan the app was built from. Phases 0 to 5 are built, and the final state is described in [SUBMISSION.md](../SUBMISSION.md).
 
 ## 1. The product in one paragraph
 
@@ -134,6 +134,8 @@ AJAIA/
     PLAN.md
     ARCHITECTURE.md
     AI_WORKFLOW.md
+    screenshots/
+  samples/           Files to try the upload with
   README.md
   SUBMISSION.md
   VIDEO_URL.txt
@@ -274,25 +276,9 @@ One Google Drive folder, readable by anyone with the link:
 4. Sara reviews and accepts it
 5. What was left out and why, key decisions, and how AI was used
 
-## 15. AI workflow record
+## 15. AI workflow
 
-Kept up to date while building so the final note is true. **Usaid should reword the final version in their own voice and be able to explain every part.**
-
-| Topic | AI proposed | Final decision |
-|---|---|---|
-| Language | TypeScript | Usaid chose JavaScript |
-| Backend | Next.js server code | Usaid chose FastAPI, with Next.js as the fallback |
-| Extra feature | Suggest and approve, version history or AI assistant | Usaid approved the plan with Suggest and approve |
-
-**Problem found:** the first Postgres driver, `psycopg`, was blocked by Windows Application Control on the build machine. We kept that protection on and switched to `pg8000`, a pure Python driver, with Supabase's certificate verified.
-
-**Checks that shaped the code:** a lost server reply could have shown a false conflict, so a repeated save of the same content now counts as saved. Two saves sent at the same moment were tested on Supabase: one succeeds and the other is refused.
-
-**Way of working:** Usaid asked for one phase at a time, with approval before the next, and commits after each meaningful piece.
-
-**Interface:** Usaid asked for a look closer to Google Docs. The layout and menus follow it, with our own name, icon and colors. Testing the new dropdown found that it raised an error when the window was resized while open; that was fixed and checked again.
-
-Still to record: useful prompts, AI mistakes found, code rejected and how each part was checked.
+See [AI_WORKFLOW.md](AI_WORKFLOW.md).
 
 ## 16. After this version
 
