@@ -30,11 +30,24 @@ Open http://localhost:3000.
 | Role | What they can do |
 | --- | --- |
 | Owner | Edit, share, delete, and accept or reject suggestions |
-| Can edit | Edit and rename the document |
-| Can suggest | Propose changes. The document changes only if the owner accepts. |
-| Can view | Read only |
+| Editor | Edit and rename the document |
+| Suggester | Propose changes. The document changes only if the owner accepts. |
+| Viewer | Read only |
 
-To try it, sign in as Sara, share a document with `lina@example.com` as "Can suggest", then sign in as Lina in a private window. The four demo users are listed on the sign-in page and need no password.
+The four demo users are listed on the sign-in page and need no password. The sample "Product launch plan" shows every role:
+
+- **Sara** owns it and has one suggestion to review.
+- **Omar** can edit it.
+- **Lina** can suggest changes.
+- **Ben** can only read it.
+
+To see two people at once, open the second one in a private window.
+
+To delete every document and bring the samples back, run this in `backend`:
+
+```
+uv run python -m app.seed --reset
+```
 
 ## Supported files
 

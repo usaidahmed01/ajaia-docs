@@ -2,7 +2,7 @@
 
 A lightweight collaborative document editor for the Ajaia AI-Native Full Stack Developer assignment.
 
-**Status:** Phases 0 to 4 are built, including Suggest and approve. Polish and submission are next. "Ajaia Docs" is a working name.
+**Status:** Phases 0 to 5 are built. Submission is next. "Ajaia Docs" is a working name.
 
 ## 1. The product in one paragraph
 
@@ -276,7 +276,7 @@ One Google Drive folder, readable by anyone with the link:
 
 ## 15. AI workflow record
 
-Kept up to date while building so the final note is true. **Usaid should reword the final version in his own voice and be able to explain every part.**
+Kept up to date while building so the final note is true. **Usaid should reword the final version in their own voice and be able to explain every part.**
 
 | Topic | AI proposed | Final decision |
 |---|---|---|
@@ -288,7 +288,9 @@ Kept up to date while building so the final note is true. **Usaid should reword 
 
 **Checks that shaped the code:** a lost server reply could have shown a false conflict, so a repeated save of the same content now counts as saved. Two saves sent at the same moment were tested on Supabase: one succeeds and the other is refused.
 
-**Way of working:** Usaid asked for one phase at a time, with his approval before the next, and commits after each meaningful piece.
+**Way of working:** Usaid asked for one phase at a time, with approval before the next, and commits after each meaningful piece.
+
+**Interface:** Usaid asked for a look closer to Google Docs. The layout and menus follow it, with our own name, icon and colors. Testing the new dropdown found that it raised an error when the window was resized while open; that was fixed and checked again.
 
 Still to record: useful prompts, AI mistakes found, code rejected and how each part was checked.
 
