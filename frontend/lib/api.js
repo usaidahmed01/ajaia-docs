@@ -8,7 +8,13 @@ export class ApiError extends Error {
   }
 }
 
-export async function api(path, options) {
+/** Call the backend. Pass `json` to send a JSON body. */
+export async function api(path, { json, ...options } = {}) {
+  if (json !== undefined) {
+    options.body = JSON.stringify(json);
+    options.headers = { "Content-Type": "application/json" };
+  }
+
   let response;
   try {
     response = await fetch(`/api${path}`, options);

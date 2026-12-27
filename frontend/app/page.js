@@ -1,46 +1,87 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { ArrowRight, FileText } from "lucide-react";
 import { api } from "@/lib/api";
+import Avatar from "@/components/Avatar";
+import Notice from "@/components/Notice";
 
-// Phase 0: proves the browser, Next.js, FastAPI and the database are connected.
-export default function Home() {
-  const [state, setState] = useState({ status: "loading" });
+export default function SignInPage() {
+  const router = useRouter();
+  const [users, setUsers] = useState(null);
+  const [error, setError] = useState(null);
+  const [signingIn, setSigningIn] = useState(null);
 
   useEffect(() => {
-    Promise.all([api("/health"), api("/auth/demo-users")])
-      .then(([health, users]) => setState({ status: "ready", health, users }))
-      .catch((error) => setState({ status: "error", message: error.message }));
+    api("/auth/demo-users")
+      .then(setUsers)
+      .catch((failure) => setError(failure.message));
   }, []);
 
+  async function signIn(user) {
+    setSigningIn(user.id);
+    setError(null);
+    try {
+      await api("/auth/login", { method: "POST", json: { email: user.email } });
+      router.push("/documents");
+    } catch (failure) {
+      setError(failure.message);
+      setSigningIn(null);
+    }
+  }
+
   return (
-    <main className="mx-auto max-w-md px-6 py-20">
-      <h1 className="text-3xl font-semibold tracking-tight">Ajaia Docs</h1>
-      <p className="mt-2 text-slate-600">Foundation check</p>
+    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-5 py-12">
+      <FileText className="text-accent" size={36} strokeWidth={1.75} />
+      <h1 className="mt-4 text-3xl font-semibold tracking-tight">Ajaia Docs</h1>
+      <p className="mt-2 text-muted">
+        Pick a person to sign in. Open a second browser as someone else to try
+        sharing.
+      </p>
 
-      {state.status === "loading" && <p className="mt-8">Connecting...</p>}
+      <div className="mt-8 space-y-3">
+        {error && (
+          <Notice
+            action={users ? null : "Reload"}
+            onAction={() => window.location.reload()}
+          >
+            {error}
+          </Notice>
+        )}
 
-      {state.status === "error" && (
-        <p role="alert" className="mt-8 rounded-lg bg-red-50 p-4 text-red-800">
-          {state.message}
-        </p>
-      )}
-
-      {state.status === "ready" && (
-        <section className="mt-8 rounded-lg border border-slate-200 bg-white p-5">
-          <p className="font-medium text-emerald-700">
-            Connected to {state.health.database}
+        {!users && !error && (
+          <p role="status" className="text-muted">
+            Loading demo users...
           </p>
-          <ul className="mt-4 space-y-2">
-            {state.users.map((user) => (
-              <li key={user.id}>
-                {user.name}{" "}
-                <span className="text-sm text-slate-500">{user.email}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+        )}
+
+        {users?.map((user) => (
+          <button
+            key={user.id}
+            onClick={() => signIn(user)}
+            disabled={signingIn !== null}
+            className="group flex w-full items-center gap-4 rounded-xl border border-line bg-surface p-4 text-left transition-colors hover:border-accent disabled:opacity-60"
+          >
+            <Avatar name={user.name} size="size-10 text-sm" />
+            <span className="min-w-0 flex-1">
+              <span className="block font-medium">{user.name}</span>
+              <span className="block truncate text-sm text-muted">
+                {signingIn === user.id ? "Signing in..." : user.email}
+              </span>
+            </span>
+            <ArrowRight
+              size={18}
+              className="text-muted transition-colors group-hover:text-accent"
+            />
+          </button>
+        ))}
+      </div>
+
+      <p className="mt-6 text-sm text-muted">
+        This is a public demo. Anyone can open these accounts, so please do not
+        add private information.
+      </p>
     </main>
   );
 }

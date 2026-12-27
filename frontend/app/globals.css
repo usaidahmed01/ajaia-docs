@@ -1,10 +1,117 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-ui);
+  --font-page: var(--font-document);
+
+  --color-canvas: #eef1f5;
+  --color-surface: #ffffff;
+  --color-line: #d9dfe8;
+  --color-ink: #141b2d;
+  --color-muted: #566176;
+  --color-accent: #2743d2;
+  --color-accent-strong: #1c32a6;
+  --color-accent-soft: #e6eafc;
 }
 
-body {
-  background: #f8fafc;
-  color: #0f172a;
+@layer base {
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+  }
+
+  button:not(:disabled),
+  select:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  dialog {
+    margin: auto;
+  }
+}
+
+@layer components {
+  .button {
+    @apply inline-flex h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium whitespace-nowrap transition-colors disabled:opacity-50;
+  }
+  .button-primary {
+    @apply bg-accent text-white hover:bg-accent-strong;
+  }
+  .button-secondary {
+    @apply border border-line bg-surface hover:bg-canvas;
+  }
+  .button-danger {
+    @apply bg-red-700 text-white hover:bg-red-800;
+  }
+  .icon-button {
+    @apply inline-flex size-10 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:bg-canvas hover:text-ink disabled:opacity-40;
+  }
+
+  /* The writing area. The same styles show documents in read-only views. */
+  .document-text {
+    @apply font-page text-[1.0625rem] leading-[1.75] break-words;
+  }
+  .document-text > :first-child {
+    margin-top: 0;
+  }
+  .document-text p {
+    margin-top: 0.75em;
+  }
+  .document-text h1 {
+    @apply mt-[1.1em] text-[2rem] leading-tight font-semibold tracking-tight;
+  }
+  .document-text h2 {
+    @apply mt-[1.2em] text-2xl leading-snug font-semibold;
+  }
+  .document-text h3 {
+    @apply mt-[1.2em] text-lg leading-snug font-semibold;
+  }
+  .document-text ul,
+  .document-text ol {
+    margin-top: 0.75em;
+    padding-left: 1.6em;
+  }
+  .document-text ul {
+    list-style: disc;
+  }
+  .document-text ul ul {
+    list-style: circle;
+  }
+  .document-text ol {
+    list-style: decimal;
+  }
+  .document-text li p,
+  .document-text li > ul,
+  .document-text li > ol {
+    margin-top: 0.25em;
+  }
+
+  .document-text .tiptap {
+    min-height: 55vh;
+    outline: none;
+  }
+  .document-text .tiptap > :first-child {
+    margin-top: 0;
+  }
+  .document-text p.is-editor-empty:first-child::before {
+    content: attr(data-placeholder);
+    float: left;
+    height: 0;
+    color: #6b7589;
+    pointer-events: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition: none !important;
+    animation: none !important;
+  }
 }
