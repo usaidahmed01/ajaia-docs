@@ -10,6 +10,7 @@ import Avatar from "@/components/Avatar";
 import Dialog from "@/components/Dialog";
 import Notice from "@/components/Notice";
 import RoleBadge from "@/components/RoleBadge";
+import UploadButton, { UPLOAD_HINT } from "@/components/UploadButton";
 import UserMenu from "@/components/UserMenu";
 
 export default function DocumentsPage() {
@@ -83,6 +84,7 @@ export default function DocumentsPage() {
               className="h-10 w-full rounded-lg border border-line bg-surface pr-3 pl-9 text-sm"
             />
           </label>
+          <UploadButton onError={setActionError} />
           <button
             className="button button-primary"
             onClick={createDocument}
@@ -91,6 +93,7 @@ export default function DocumentsPage() {
             <Plus size={18} /> {creating ? "Creating..." : "New document"}
           </button>
         </div>
+        <p className="mt-3 text-sm text-muted sm:text-right">{UPLOAD_HINT}</p>
 
         <div className="mt-8 space-y-8">
           {actionError && <Notice>{actionError}</Notice>}
@@ -111,7 +114,7 @@ export default function DocumentsPage() {
               emptyText={
                 search
                   ? "No title matches your search."
-                  : "You have no documents yet. Create one to start writing."
+                  : "You have no documents yet. Create one or upload a file."
               }
               onDelete={setToDelete}
             />
