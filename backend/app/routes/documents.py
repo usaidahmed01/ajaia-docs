@@ -8,7 +8,7 @@ from app.access import Role, open_document
 from app.auth import CurrentUser, DbSession
 from app.content import InvalidContent, clean_document, empty_document
 from app.errors import AppError
-from app.models import Document, utc_now
+from app.models import Document, DocumentShare, utc_now
 from app.schemas import (
     DocumentContentIn,
     DocumentList,
@@ -47,7 +47,17 @@ def list_documents(user: CurrentUser, db: DbSession) -> DocumentList:
         .options(joinedload(Document.owner), defer(Document.content))
         .order_by(Document.updated_at.desc())
     )
-    return DocumentList(owned=[to_summary(item, Role.OWNER) for item in owned])
+    shared = db.execute(
+        select(Document, DocumentShare.role)
+        .join(DocumentShare, DocumentShare.document_id == Document.id)
+        .where(DocumentShare.user_id == user.id)
+        .options(joinedload(Document.owner), defer(Document.content))
+        .order_by(Document.updated_at.desc())
+    )
+    return DocumentList(
+        owned=[to_summary(item, Role.OWNER) for item in owned],
+        shared=[to_summary(item, Role(role)) for item, role in shared],
+    )
 
 
 @router.post("", status_code=201)
@@ -71,7 +81,7 @@ def read_document(
 def rename_document(
     document_id: uuid.UUID, body: DocumentTitleIn, user: CurrentUser, db: DbSession
 ) -> DocumentSummary:
-    document, role = open_document(db, document_id, user)
+    document, role = open_document(db, document_id, user, needs=Role.EDITOR)
     document.title = body.title
     document.updated_at = utc_now()
     db.commit()
@@ -82,7 +92,7 @@ def rename_document(
 def save_content(
     document_id: uuid.UUID, body: DocumentContentIn, user: CurrentUser, db: DbSession
 ) -> SaveResult:
-    document, _role = open_document(db, document_id, user)
+    document, _role = open_document(db, document_id, user, needs=Role.EDITOR)
     try:
         content = clean_document(body.content)
     except InvalidContent as error:
@@ -112,6 +122,6 @@ def save_content(
 
 @router.delete("/{document_id}", status_code=204)
 def delete_document(document_id: uuid.UUID, user: CurrentUser, db: DbSession) -> None:
-    document, _role = open_document(db, document_id, user)
+    document, _role = open_document(db, document_id, user, needs=Role.OWNER)
     db.delete(document)
     db.commit()

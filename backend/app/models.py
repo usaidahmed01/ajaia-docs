@@ -47,3 +47,21 @@ class Document(Base):
     updated_at: Mapped[datetime] = mapped_column(UtcDateTime, default=utc_now)
 
     owner: Mapped[User] = relationship()
+
+
+class DocumentShare(Base):
+    """Access given to someone other than the owner. One row per person."""
+
+    __tablename__ = "document_shares"
+
+    document_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("documents.id", ondelete="CASCADE"), primary_key=True
+    )
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id"), primary_key=True, index=True
+    )
+    role: Mapped[str] = mapped_column(String(20))
+    created_at: Mapped[datetime] = mapped_column(UtcDateTime, default=utc_now)
+
+    document: Mapped[Document] = relationship()
+    user: Mapped[User] = relationship()

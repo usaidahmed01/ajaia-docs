@@ -6,7 +6,7 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from app.access import Role
+from app.access import Role, ShareRole
 
 DEFAULT_TITLE = "Untitled document"
 MAX_TITLE_LENGTH = 200
@@ -56,8 +56,21 @@ class DocumentOut(DocumentSummary):
 
 class DocumentList(BaseModel):
     owned: list[DocumentSummary]
+    shared: list[DocumentSummary]
 
 
 class SaveResult(BaseModel):
     version: int
     updated_at: datetime
+
+
+class ShareIn(BaseModel):
+    email: str
+    role: ShareRole
+
+
+class ShareOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    user: UserOut
+    role: ShareRole
