@@ -1,0 +1,112 @@
+import uuid
+
+from fastapi import APIRouter
+from sqlalchemy import select, update
+from sqlalchemy.orm import defer, joinedload
+
+from app.access import Role, open_document
+from app.auth import CurrentUser, DbSession
+from app.content import InvalidContent, clean_document, empty_document
+from app.errors import AppError
+from app.models import Document, utc_now
+from app.schemas import (
+    DocumentContentIn,
+    DocumentList,
+    DocumentOut,
+    DocumentSummary,
+    DocumentTitleIn,
+    SaveResult,
+)
+
+router = APIRouter(prefix="/api/documents", tags=["documents"])
+
+
+def to_summary(document: Document, role: Role) -> DocumentSummary:
+    return DocumentSummary(
+        id=document.id,
+        title=document.title,
+        owner=document.owner,
+        role=role,
+        updated_at=document.updated_at,
+    )
+
+
+def to_document(document: Document, role: Role) -> DocumentOut:
+    return DocumentOut(
+        **to_summary(document, role).model_dump(),
+        content=document.content,
+        version=document.version,
+    )
+
+
+@router.get("")
+def list_documents(user: CurrentUser, db: DbSession) -> DocumentList:
+    owned = db.scalars(
+        select(Document)
+        .where(Document.owner_id == user.id)
+        .options(joinedload(Document.owner), defer(Document.content))
+        .order_by(Document.updated_at.desc())
+    )
+    return DocumentList(owned=[to_summary(item, Role.OWNER) for item in owned])
+
+
+@router.post("", status_code=201)
+def create_document(
+    body: DocumentTitleIn, user: CurrentUser, db: DbSession
+) -> DocumentOut:
+    document = Document(owner=user, title=body.title, content=empty_document())
+    db.add(document)
+    db.commit()
+    return to_document(document, Role.OWNER)
+
+
+@router.get("/{document_id}")
+def read_document(
+    document_id: uuid.UUID, user: CurrentUser, db: DbSession
+) -> DocumentOut:
+    return to_document(*open_document(db, document_id, user))
+
+
+@router.patch("/{document_id}")
+def rename_document(
+    document_id: uuid.UUID, body: DocumentTitleIn, user: CurrentUser, db: DbSession
+) -> DocumentSummary:
+    document, role = open_document(db, document_id, user)
+    document.title = body.title
+    document.updated_at = utc_now()
+    db.commit()
+    return to_summary(document, role)
+
+
+@router.put("/{document_id}/content")
+def save_content(
+    document_id: uuid.UUID, body: DocumentContentIn, user: CurrentUser, db: DbSession
+) -> SaveResult:
+    open_document(db, document_id, user)
+    try:
+        content = clean_document(body.content)
+    except InvalidContent as error:
+        raise AppError(422, "invalid_content", str(error)) from error
+
+    # Checking the version inside the UPDATE means two people saving at the
+    # same moment cannot both succeed and overwrite each other.
+    saved_at = utc_now()
+    result = db.execute(
+        update(Document)
+        .where(Document.id == document_id, Document.version == body.base_version)
+        .values(content=content, version=Document.version + 1, updated_at=saved_at)
+        .execution_options(synchronize_session=False)
+    )
+    if result.rowcount == 0:
+        raise AppError(
+            409, "version_conflict", "This document changed since you opened it."
+        )
+    db.commit()
+    return SaveResult(version=body.base_version + 1, updated_at=saved_at)
+
+
+@router.delete("/{document_id}", status_code=204)
+def delete_document(document_id: uuid.UUID, user: CurrentUser, db: DbSession) -> None:
+    document, _role = open_document(db, document_id, user)
+    db.delete(document)
+    db.commit()

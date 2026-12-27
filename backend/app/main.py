@@ -5,12 +5,13 @@ from sqlalchemy import text
 
 from app.auth import DbSession
 from app.errors import register_error_handlers
-from app.routes import auth
+from app.routes import auth, documents
 
 app = FastAPI(title="Ajaia Docs API", docs_url="/api/docs", openapi_url="/api/openapi.json")
 
 register_error_handlers(app)
 app.include_router(auth.router)
+app.include_router(documents.router)
 
 
 @app.get("/api/health", tags=["health"])
