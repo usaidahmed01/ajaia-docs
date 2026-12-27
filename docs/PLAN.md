@@ -2,7 +2,7 @@
 
 A lightweight collaborative document editor for the Ajaia AI-Native Full Stack Developer assignment.
 
-**Status:** Phases 0 to 2 are built: sign-in, documents, editor, autosave and sharing. File import is next. "Ajaia Docs" is a working name.
+**Status:** Phases 0 to 3 are built: sign-in, documents, editor, autosave, sharing and file import. Suggest and approve is next. "Ajaia Docs" is a working name.
 
 ## 1. The product in one paragraph
 

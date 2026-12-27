@@ -25,6 +25,12 @@ npm run dev
 
 Open http://localhost:3000.
 
+## Supported files
+
+Upload a `.txt`, `.md` or `.docx` file, up to 2 MB, to turn it into an editable document. Headings, bold, italic, underline and lists are kept. Images are left out, table rows become lines of text, and links keep only their text. The app tells you when something was left out.
+
+Try it with the files in [`samples`](samples).
+
 ## Tests
 
 ```bash
