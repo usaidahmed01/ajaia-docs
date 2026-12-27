@@ -284,6 +284,8 @@ Kept up to date while building so the final note is true. **Usaid should reword 
 | Backend | Next.js server code | Usaid chose FastAPI, with Next.js as the fallback |
 | Extra feature | Suggest and approve, version history or AI assistant | Usaid approved the plan with Suggest and approve |
 
+**Problem found:** the first Postgres driver, `psycopg`, was blocked by Windows Application Control on the build machine. We kept that protection on and switched to `pg8000`, a pure Python driver, with Supabase's certificate verified.
+
 **Way of working:** Usaid asked for one phase at a time, with his approval before the next, and commits after each meaningful piece.
 
 Still to record: useful prompts, AI mistakes found, code rejected and how each part was checked.

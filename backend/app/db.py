@@ -1,6 +1,8 @@
 """Database engine and per-request sessions."""
 
+import ssl
 from collections.abc import Iterator
+from pathlib import Path
 
 from sqlalchemy import Engine, create_engine, event
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
@@ -8,8 +10,20 @@ from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 from app.config import DATABASE_URL
 
 
+# Supabase signs its database certificates with its own root, which operating
+# systems do not trust by default. This is their published copy.
+SUPABASE_CA = Path(__file__).parent / "certs" / "supabase-ca.pem"
+
+
 class Base(DeclarativeBase):
     pass
+
+
+def build_ssl_context() -> ssl.SSLContext:
+    """Encrypt the connection and verify that we reached the real database."""
+    context = ssl.create_default_context()
+    context.load_verify_locations(SUPABASE_CA)
+    return context
 
 
 def build_engine(url: str) -> Engine:
@@ -29,8 +43,7 @@ def build_engine(url: str) -> Engine:
         max_overflow=3,
         pool_pre_ping=True,
         pool_recycle=300,
-        # Supabase's transaction pooler does not support prepared statements.
-        connect_args={"prepare_threshold": None, "connect_timeout": 10},
+        connect_args={"ssl_context": build_ssl_context(), "timeout": 15},
     )
 
 

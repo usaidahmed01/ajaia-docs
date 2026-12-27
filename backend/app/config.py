@@ -26,7 +26,7 @@ def resolve_database_url(raw_url: str | None, is_deployed: bool) -> str:
     # Supabase gives a plain Postgres URL; SQLAlchemy also needs the driver name.
     for prefix in ("postgresql://", "postgres://"):
         if url.startswith(prefix):
-            return "postgresql+psycopg://" + url.removeprefix(prefix)
+            return "postgresql+pg8000://" + url.removeprefix(prefix)
     return url
 
 

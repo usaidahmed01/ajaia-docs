@@ -58,4 +58,4 @@ def test_deployed_app_refuses_to_fall_back_to_sqlite():
 @pytest.mark.parametrize("scheme", ["postgres", "postgresql"])
 def test_postgres_urls_use_the_installed_driver(scheme):
     url = resolve_database_url(f"{scheme}://u:p@host:6543/postgres", is_deployed=True)
-    assert url == "postgresql+psycopg://u:p@host:6543/postgres"
+    assert url == "postgresql+pg8000://u:p@host:6543/postgres"
