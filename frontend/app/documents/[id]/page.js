@@ -6,6 +6,7 @@ import { useParams } from "next/navigation";
 import { api } from "@/lib/api";
 import DocumentEditor from "@/components/DocumentEditor";
 import Notice from "@/components/Notice";
+import SuggestionEditor from "@/components/SuggestionEditor";
 
 export default function DocumentPage() {
   const { id } = useParams();
@@ -46,11 +47,9 @@ export default function DocumentPage() {
       </p>
     );
   }
+  const Editor =
+    loaded.document.role === "suggester" ? SuggestionEditor : DocumentEditor;
   return (
-    <DocumentEditor
-      key={loaded.key}
-      document={loaded.document}
-      onReload={load}
-    />
+    <Editor key={loaded.key} document={loaded.document} onReload={load} />
   );
 }

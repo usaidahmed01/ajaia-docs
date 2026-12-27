@@ -27,7 +27,9 @@ export default function UserMenu({ beforeSignOut }) {
 
   return (
     <div className="flex items-center gap-2">
-      <Avatar name={user.name} />
+      <span className="max-sm:hidden">
+        <Avatar name={user.name} />
+      </span>
       <span className="hidden text-sm font-medium md:inline">{user.name}</span>
       <button
         className="icon-button"

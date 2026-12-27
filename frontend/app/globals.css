@@ -52,6 +52,10 @@
     @apply inline-flex size-10 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:bg-canvas hover:text-ink disabled:opacity-40;
   }
 
+  .page {
+    @apply rounded-sm border border-line bg-surface px-6 py-10 shadow-sm sm:px-20 sm:py-20;
+  }
+
   /* The writing area. The same styles show documents in read-only views. */
   .document-text {
     @apply font-page text-[1.0625rem] leading-[1.75] break-words;
@@ -105,6 +109,31 @@
     color: #6b7589;
     pointer-events: none;
   }
+}
+
+/* Color is never the only sign of a change: text is underlined or struck. */
+.comparison ins {
+  background: #d5f5e3;
+  color: #0a4a2c;
+  text-decoration: none;
+  border-bottom: 2px solid #15803d;
+}
+.comparison-line :is(p, h1, h2, h3) {
+  margin-top: 0;
+}
+.comparison-line {
+  margin-top: 0.6em;
+}
+.comparison-line[data-style="list"] {
+  margin-top: 0.1em;
+}
+.comparison-line:is([data-style="h1"], [data-style="h2"], [data-style="h3"]) {
+  margin-top: 1.5em;
+}
+.comparison del {
+  background: #fde2e1;
+  color: #8a1c1c;
+  text-decoration: line-through;
 }
 
 @media (prefers-reduced-motion: reduce) {

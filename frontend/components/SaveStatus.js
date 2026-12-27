@@ -16,7 +16,8 @@ export default function SaveStatus({ status }) {
         alert ? "font-medium text-red-700" : "text-muted"
       }`}
     >
-      <Icon size={16} className={spin ? "animate-spin" : ""} /> {text}
+      <Icon size={16} className={spin ? "animate-spin" : ""} />
+      <span className={alert ? "" : "max-sm:sr-only"}>{text}</span>
     </span>
   );
 }

@@ -9,6 +9,7 @@ import Notice from "@/components/Notice";
 
 const ROLE_OPTIONS = [
   { value: "viewer", label: "Can view" },
+  { value: "suggester", label: "Can suggest" },
   { value: "editor", label: "Can edit" },
 ];
 
@@ -69,6 +70,7 @@ export default function ShareDialog({ document, onClose }) {
         <input
           type="email"
           required
+          data-autofocus
           aria-label="Email address"
           placeholder="Email address"
           list="people-to-share-with"

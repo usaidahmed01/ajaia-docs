@@ -1,30 +1,30 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { EditorContent, useEditor } from "@tiptap/react";
-import { Placeholder } from "@tiptap/extensions";
-import { ArrowLeft, Users } from "lucide-react";
+import { EditorContent } from "@tiptap/react";
+import { Users } from "lucide-react";
 import { api } from "@/lib/api";
 import { createAutosave } from "@/lib/autosave";
-import { documentExtensions } from "@/lib/editorExtensions";
+import { useCopyText, useDocumentEditor } from "@/lib/useDocumentEditor";
+import ConflictNotice from "@/components/ConflictNotice";
+import DocumentHeader from "@/components/DocumentHeader";
 import DocumentTitle from "@/components/DocumentTitle";
 import EditorToolbar from "@/components/EditorToolbar";
 import Notice from "@/components/Notice";
 import RoleBadge from "@/components/RoleBadge";
 import SaveStatus from "@/components/SaveStatus";
 import ShareDialog from "@/components/ShareDialog";
-import UserMenu from "@/components/UserMenu";
+import SuggestionsButton from "@/components/SuggestionsButton";
 
 const LEAVE_WARNING =
   "Your latest changes are not saved. Leave and lose them?";
 
+/** The page for owners, editors and viewers. Suggesters use SuggestionEditor. */
 export default function DocumentEditor({ document: initial, onReload }) {
   const router = useRouter();
   const [saving, setSaving] = useState({ status: "saved" });
   const [titleError, setTitleError] = useState(null);
-  const [copied, setCopied] = useState(false);
   const [sharing, setSharing] = useState(false);
 
   const isOwner = initial.role === "owner";
@@ -42,22 +42,12 @@ export default function DocumentEditor({ document: initial, onReload }) {
     }),
   );
 
-  const editor = useEditor({
-    extensions: [
-      ...documentExtensions,
-      Placeholder.configure({ placeholder: "Start writing..." }),
-    ],
+  const editor = useDocumentEditor({
     content: initial.content,
     editable: canEdit,
-    immediatelyRender: false,
-    editorProps: {
-      attributes: {
-        "aria-label": "Document content",
-        ...(canEdit && { role: "textbox", "aria-multiline": "true" }),
-      },
-    },
-    onUpdate: ({ editor }) => autosave.changed(() => editor.getJSON()),
+    onChange: (editor) => autosave.changed(() => editor.getJSON()),
   });
+  const { copied, copyText } = useCopyText(editor);
 
   // Do not lose the last words when the tab is hidden, closed or left.
   useEffect(() => {
@@ -80,43 +70,34 @@ export default function DocumentEditor({ document: initial, onReload }) {
     return (await autosave.flush()) || window.confirm(LEAVE_WARNING);
   }
 
-  async function goToDocuments(event) {
-    event.preventDefault();
-    if (await canLeave()) router.push("/documents");
-  }
-
-  async function copyText() {
-    try {
-      await navigator.clipboard.writeText(editor.getText({ blockSeparator: "\n" }));
-      setCopied(true);
-    } catch {
-      window.alert("Could not copy. Select the text and copy it by hand.");
+  async function openSuggestion(suggestion) {
+    if (await canLeave()) {
+      router.push(`/documents/${initial.id}/suggestions/${suggestion.id}`);
     }
   }
 
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-10 border-b border-line bg-surface">
-        <div className="flex h-16 items-center gap-2 px-3">
-          <Link
-            href="/documents"
-            onClick={goToDocuments}
-            className="icon-button"
-            aria-label="Back to documents"
-            title="Back to documents"
-          >
-            <ArrowLeft size={20} />
-          </Link>
-          <div className="min-w-0 max-w-xl flex-1">
-            <DocumentTitle
-              documentId={initial.id}
-              initialTitle={initial.title}
-              canEdit={canEdit}
-              onError={setTitleError}
-            />
-          </div>
-          {canEdit && <SaveStatus status={saving.status} />}
-          <div className="ml-auto flex items-center gap-2">
+      <DocumentHeader
+        canLeave={canLeave}
+        title={
+          <DocumentTitle
+            documentId={initial.id}
+            initialTitle={initial.title}
+            canEdit={canEdit}
+            onError={setTitleError}
+          />
+        }
+        status={canEdit && <SaveStatus status={saving.status} />}
+        actions={
+          <>
+            {canEdit && (
+              <SuggestionsButton
+                documentId={initial.id}
+                initialCount={initial.pending_suggestions}
+                onOpen={openSuggestion}
+              />
+            )}
             {isOwner ? (
               <button
                 className="button button-primary max-sm:w-10 max-sm:px-0"
@@ -129,15 +110,10 @@ export default function DocumentEditor({ document: initial, onReload }) {
             ) : (
               <RoleBadge role={initial.role} />
             )}
-            <UserMenu beforeSignOut={canLeave} />
-          </div>
-        </div>
-        {canEdit && (
-          <div className="flex min-h-12 justify-center border-t border-line">
-            {editor && <EditorToolbar editor={editor} />}
-          </div>
-        )}
-      </header>
+          </>
+        }
+        toolbar={canEdit && (editor ? <EditorToolbar editor={editor} /> : <span />)}
+      />
 
       <main className="mx-auto max-w-[816px] space-y-4 px-3 py-6 sm:py-10">
         {!isOwner && (
@@ -156,28 +132,14 @@ export default function DocumentEditor({ document: initial, onReload }) {
           </Notice>
         )}
         {saving.status === "conflict" && (
-          <div
-            role="alert"
-            className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950"
-          >
-            <p className="font-semibold">
-              This document was changed somewhere else
-            </p>
-            <p className="mt-1">
-              Saving has stopped so that nobody&apos;s work is overwritten. Copy
-              your text first, then load the latest version.
-            </p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <button className="button button-secondary" onClick={copyText}>
-                {copied ? "Copied" : "Copy my text"}
-              </button>
-              <button className="button button-secondary" onClick={onReload}>
-                Load latest version
-              </button>
-            </div>
-          </div>
+          <ConflictNotice
+            explanation="Saving has stopped so that nobody's work is overwritten."
+            copied={copied}
+            onCopy={copyText}
+            onReload={onReload}
+          />
         )}
-        <div className="document-text rounded-sm border border-line bg-surface px-6 py-10 shadow-sm sm:px-20 sm:py-20">
+        <div className="page document-text">
           <EditorContent editor={editor} />
         </div>
       </main>

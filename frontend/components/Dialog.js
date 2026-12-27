@@ -10,6 +10,8 @@ export default function Dialog({ title, onClose, children }) {
   useEffect(() => {
     const dialog = ref.current;
     dialog.showModal();
+    // Start in the main field when there is one, not on the close button.
+    dialog.querySelector("[data-autofocus]")?.focus();
     return () => dialog.close();
   }, []);
 

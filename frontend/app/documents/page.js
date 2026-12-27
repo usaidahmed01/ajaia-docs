@@ -179,6 +179,11 @@ function DocumentSection({ title, documents, emptyText, onDelete }) {
                   )}
                 </span>
                 {item.role !== "owner" && <RoleBadge role={item.role} />}
+                {item.pending_suggestions > 0 && (
+                  <span className="shrink-0 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-medium text-amber-900">
+                    {item.pending_suggestions} to review
+                  </span>
+                )}
                 <span className="hidden shrink-0 text-sm text-muted sm:inline">
                   {formatTime(item.updated_at)}
                 </span>

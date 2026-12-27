@@ -1,7 +1,8 @@
-import { Eye, PencilLine } from "lucide-react";
+import { Eye, MessageSquareDiff, PencilLine } from "lucide-react";
 
 const ROLES = {
   viewer: { icon: Eye, text: "Can view" },
+  suggester: { icon: MessageSquareDiff, text: "Can suggest" },
   editor: { icon: PencilLine, text: "Can edit" },
 };
 
