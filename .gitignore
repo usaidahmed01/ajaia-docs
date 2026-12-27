@@ -1,0 +1,21 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+
+# Local databases
+*.db
+
+# Node
+node_modules/
+.next/
+
+# Tools
+.vercel/
+.claude/
+.DS_Store
