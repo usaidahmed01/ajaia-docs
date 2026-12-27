@@ -44,11 +44,13 @@ function toLines(document) {
     for (const block of blocks ?? []) {
       if (block.type === "bulletList" || block.type === "orderedList") {
         const start = block.attrs?.start ?? 1;
+        const isOrdered = block.type === "orderedList";
         block.content.forEach((item, index) =>
           visit(item.content, {
             depth: (list?.depth ?? 0) + 1,
             type: block.type,
-            marker: block.type === "bulletList" ? "•" : `${start + index}.`,
+            inOrdered: isOrdered || list?.inOrdered,
+            marker: isOrdered ? itemLabel(start + index, list?.inOrdered) : "•",
           }),
         );
         continue;
@@ -71,6 +73,16 @@ function toLines(document) {
 
   visit(document.content, null);
   return lines;
+}
+
+/** "1." or, inside another numbered list, "a.", the same as the editor shows. */
+function itemLabel(number, isNested) {
+  if (!isNested || number < 1) return `${number}.`;
+  let label = "";
+  for (let rest = number; rest > 0; rest = Math.floor((rest - 1) / 26)) {
+    label = String.fromCharCode(97 + ((rest - 1) % 26)) + label;
+  }
+  return `${label}.`;
 }
 
 /** Split text into words, spaces and punctuation that keep their formatting. */

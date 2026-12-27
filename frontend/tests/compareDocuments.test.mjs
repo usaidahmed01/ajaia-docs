@@ -86,6 +86,23 @@ test("adding a list item does not mark the items after it", () => {
   );
 });
 
+test("nested numbered lists use letters, like the editor", () => {
+  const text = (value) => ({
+    type: "paragraph",
+    content: [{ type: "text", text: value }],
+  });
+  const numbered = (...items) => ({
+    type: "orderedList",
+    content: items.map((content) => ({ type: "listItem", content })),
+  });
+  const inner = numbered(...Array.from({ length: 27 }, () => [text("step")]));
+  const document = { type: "doc", content: [numbered([text("outer"), inner])] };
+
+  const markers = compareDocuments(document, document).map((line) => line.marker);
+  assert.deepEqual(markers.slice(0, 3), ["1.", "a.", "b."]);
+  assert.deepEqual(markers.slice(-2), ["z.", "aa."]);
+});
+
 test("the comparison never loses or invents text", () => {
   let seed = 7;
   const random = (limit) => {
