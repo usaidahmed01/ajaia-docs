@@ -1,6 +1,7 @@
 import uuid
+from pathlib import PurePath
 
-from fastapi import APIRouter
+from fastapi import APIRouter, UploadFile
 from sqlalchemy import select, update
 from sqlalchemy.orm import defer, joinedload
 
@@ -8,14 +9,18 @@ from app.access import Role, open_document
 from app.auth import CurrentUser, DbSession
 from app.content import InvalidContent, clean_document, empty_document
 from app.errors import AppError
+from app.importing import MAX_FILE_BYTES, ImportFailed, import_file
 from app.models import Document, DocumentShare, utc_now
 from app.schemas import (
+    MAX_TITLE_LENGTH,
     DocumentContentIn,
     DocumentList,
     DocumentOut,
     DocumentSummary,
     DocumentTitleIn,
+    ImportResult,
     SaveResult,
+    tidy_title,
 )
 
 router = APIRouter(prefix="/api/documents", tags=["documents"])
@@ -68,6 +73,25 @@ def create_document(
     db.add(document)
     db.commit()
     return to_document(document, Role.OWNER)
+
+
+@router.post("/import", status_code=201)
+def import_document(
+    file: UploadFile, user: CurrentUser, db: DbSession
+) -> ImportResult:
+    """Create a new document from an uploaded file."""
+    filename = file.filename or ""
+    try:
+        # One extra byte is enough to tell that a file is over the limit.
+        content, skipped = import_file(filename, file.file.read(MAX_FILE_BYTES + 1))
+    except (ImportFailed, InvalidContent) as error:
+        raise AppError(422, "import_failed", str(error)) from error
+
+    title = tidy_title(PurePath(filename).stem)[:MAX_TITLE_LENGTH]
+    document = Document(owner=user, title=title, content=content)
+    db.add(document)
+    db.commit()
+    return ImportResult(document=to_summary(document, Role.OWNER), skipped=skipped)
 
 
 @router.get("/{document_id}")

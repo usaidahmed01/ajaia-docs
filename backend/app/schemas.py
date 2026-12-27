@@ -12,6 +12,10 @@ DEFAULT_TITLE = "Untitled document"
 MAX_TITLE_LENGTH = 200
 
 
+def tidy_title(value: str) -> str:
+    return " ".join(value.replace("\x00", "").split()) or DEFAULT_TITLE
+
+
 class UserOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -30,7 +34,7 @@ class DocumentTitleIn(BaseModel):
     @field_validator("title")
     @classmethod
     def clean_title(cls, value: str) -> str:
-        title = " ".join(value.replace("\x00", "").split()) or DEFAULT_TITLE
+        title = tidy_title(value)
         if len(title) > MAX_TITLE_LENGTH:
             raise ValueError(f"use at most {MAX_TITLE_LENGTH} characters")
         return title
@@ -52,6 +56,12 @@ class DocumentSummary(BaseModel):
 class DocumentOut(DocumentSummary):
     content: dict[str, Any]
     version: int
+
+
+class ImportResult(BaseModel):
+    document: DocumentSummary
+    # Parts of the file that could not be kept, in words the user understands.
+    skipped: list[str]
 
 
 class DocumentList(BaseModel):
