@@ -6,8 +6,10 @@ import { useRouter } from "next/navigation";
 import { FileText, Plus, Search, Trash2 } from "lucide-react";
 import { api } from "@/lib/api";
 import { formatTime } from "@/lib/format";
+import Avatar from "@/components/Avatar";
 import Dialog from "@/components/Dialog";
 import Notice from "@/components/Notice";
+import RoleBadge from "@/components/RoleBadge";
 import UserMenu from "@/components/UserMenu";
 
 export default function DocumentsPage() {
@@ -28,7 +30,12 @@ export default function DocumentsPage() {
       .catch((error) => setLoadError(error.message));
   }, []);
 
-  useEffect(load, [load]);
+  // Reload when the user comes back, so newly shared documents show up.
+  useEffect(() => {
+    load();
+    window.addEventListener("focus", load);
+    return () => window.removeEventListener("focus", load);
+  }, [load]);
 
   async function createDocument() {
     setCreating(true);
@@ -43,9 +50,8 @@ export default function DocumentsPage() {
   }
 
   const search = query.trim().toLowerCase();
-  const owned = documents?.owned.filter((item) =>
-    item.title.toLowerCase().includes(search),
-  );
+  const matching = (items) =>
+    items.filter((item) => item.title.toLowerCase().includes(search));
 
   return (
     <>
@@ -86,7 +92,7 @@ export default function DocumentsPage() {
           </button>
         </div>
 
-        <div className="mt-8 space-y-4">
+        <div className="mt-8 space-y-8">
           {actionError && <Notice>{actionError}</Notice>}
           {loadError && (
             <Notice action="Try again" onAction={load}>
@@ -98,16 +104,27 @@ export default function DocumentsPage() {
               Loading documents...
             </p>
           )}
-          {owned && (
+          {documents && (
             <DocumentSection
               title="My documents"
-              documents={owned}
+              documents={matching(documents.owned)}
               emptyText={
                 search
                   ? "No title matches your search."
                   : "You have no documents yet. Create one to start writing."
               }
               onDelete={setToDelete}
+            />
+          )}
+          {documents && (
+            <DocumentSection
+              title="Shared with me"
+              documents={matching(documents.shared)}
+              emptyText={
+                search
+                  ? "No title matches your search."
+                  : "Nothing has been shared with you yet."
+              }
             />
           )}
         </div>
@@ -147,21 +164,32 @@ function DocumentSection({ title, documents, emptyText, onDelete }) {
                 className="flex min-w-0 flex-1 items-center gap-4 px-5 py-4 -outline-offset-2"
               >
                 <FileText size={20} className="shrink-0 text-accent" />
-                <span className="min-w-0 flex-1 truncate font-medium">
-                  {item.title}
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-medium">
+                    {item.title}
+                  </span>
+                  {item.role !== "owner" && (
+                    <span className="mt-1 flex items-center gap-1.5 text-sm text-muted">
+                      <Avatar name={item.owner.name} size="size-5 text-[9px]" />
+                      <span className="truncate">{item.owner.name}</span>
+                    </span>
+                  )}
                 </span>
-                <span className="shrink-0 text-sm text-muted">
+                {item.role !== "owner" && <RoleBadge role={item.role} />}
+                <span className="hidden shrink-0 text-sm text-muted sm:inline">
                   {formatTime(item.updated_at)}
                 </span>
               </Link>
-              <button
-                className="icon-button"
-                aria-label={`Delete ${item.title}`}
-                title="Delete"
-                onClick={() => onDelete(item)}
-              >
-                <Trash2 size={18} />
-              </button>
+              {onDelete && (
+                <button
+                  className="icon-button"
+                  aria-label={`Delete ${item.title}`}
+                  title="Delete"
+                  onClick={() => onDelete(item)}
+                >
+                  <Trash2 size={18} />
+                </button>
+              )}
             </li>
           ))}
         </ul>

@@ -3,7 +3,12 @@
 import { useState } from "react";
 import { api } from "@/lib/api";
 
-export default function DocumentTitle({ documentId, initialTitle, onError }) {
+export default function DocumentTitle({
+  documentId,
+  initialTitle,
+  canEdit,
+  onError,
+}) {
   const [saved, setSaved] = useState(initialTitle);
   const [draft, setDraft] = useState(initialTitle);
 
@@ -24,6 +29,15 @@ export default function DocumentTitle({ documentId, initialTitle, onError }) {
       setDraft(saved);
       onError(`The title was not changed. ${error.message}`);
     }
+  }
+
+  if (!canEdit) {
+    return (
+      <>
+        <title>{`${saved} - Ajaia Docs`}</title>
+        <h1 className="truncate px-2 text-lg font-semibold">{saved}</h1>
+      </>
+    );
   }
 
   return (

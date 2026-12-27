@@ -5,14 +5,16 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { EditorContent, useEditor } from "@tiptap/react";
 import { Placeholder } from "@tiptap/extensions";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Users } from "lucide-react";
 import { api } from "@/lib/api";
 import { createAutosave } from "@/lib/autosave";
 import { documentExtensions } from "@/lib/editorExtensions";
 import DocumentTitle from "@/components/DocumentTitle";
 import EditorToolbar from "@/components/EditorToolbar";
 import Notice from "@/components/Notice";
+import RoleBadge from "@/components/RoleBadge";
 import SaveStatus from "@/components/SaveStatus";
+import ShareDialog from "@/components/ShareDialog";
 import UserMenu from "@/components/UserMenu";
 
 const LEAVE_WARNING =
@@ -23,6 +25,10 @@ export default function DocumentEditor({ document: initial, onReload }) {
   const [saving, setSaving] = useState({ status: "saved" });
   const [titleError, setTitleError] = useState(null);
   const [copied, setCopied] = useState(false);
+  const [sharing, setSharing] = useState(false);
+
+  const isOwner = initial.role === "owner";
+  const canEdit = isOwner || initial.role === "editor";
 
   const [autosave] = useState(() =>
     createAutosave({
@@ -42,9 +48,13 @@ export default function DocumentEditor({ document: initial, onReload }) {
       Placeholder.configure({ placeholder: "Start writing..." }),
     ],
     content: initial.content,
+    editable: canEdit,
     immediatelyRender: false,
     editorProps: {
-      attributes: { "aria-label": "Document content", role: "textbox", "aria-multiline": "true" },
+      attributes: {
+        "aria-label": "Document content",
+        ...(canEdit && { role: "textbox", "aria-multiline": "true" }),
+      },
     },
     onUpdate: ({ editor }) => autosave.changed(() => editor.getJSON()),
   });
@@ -101,24 +111,48 @@ export default function DocumentEditor({ document: initial, onReload }) {
             <DocumentTitle
               documentId={initial.id}
               initialTitle={initial.title}
+              canEdit={canEdit}
               onError={setTitleError}
             />
           </div>
-          <SaveStatus status={saving.status} />
-          <div className="ml-auto">
+          {canEdit && <SaveStatus status={saving.status} />}
+          <div className="ml-auto flex items-center gap-2">
+            {isOwner ? (
+              <button
+                className="button button-primary max-sm:w-10 max-sm:px-0"
+                aria-label="Share"
+                onClick={() => setSharing(true)}
+              >
+                <Users size={18} />
+                <span className="hidden sm:inline">Share</span>
+              </button>
+            ) : (
+              <RoleBadge role={initial.role} />
+            )}
             <UserMenu beforeSignOut={canLeave} />
           </div>
         </div>
-        <div className="flex min-h-12 justify-center border-t border-line">
-          {editor && <EditorToolbar editor={editor} />}
-        </div>
+        {canEdit && (
+          <div className="flex min-h-12 justify-center border-t border-line">
+            {editor && <EditorToolbar editor={editor} />}
+          </div>
+        )}
       </header>
 
       <main className="mx-auto max-w-[816px] space-y-4 px-3 py-6 sm:py-10">
+        {!isOwner && (
+          <p className="text-sm text-muted">
+            Shared by {initial.owner.name}
+            {!canEdit && ". You can read this document but not change it."}
+          </p>
+        )}
         {titleError && <Notice>{titleError}</Notice>}
         {saving.status === "error" && (
           <Notice action="Try again" onAction={autosave.flush}>
-            {saving.message} Your text is still here.
+            {saving.message} Your text is still here.{" "}
+            <button className="font-semibold underline" onClick={copyText}>
+              {copied ? "Copied" : "Copy my text"}
+            </button>
           </Notice>
         )}
         {saving.status === "conflict" && (
@@ -147,6 +181,10 @@ export default function DocumentEditor({ document: initial, onReload }) {
           <EditorContent editor={editor} />
         </div>
       </main>
+
+      {sharing && (
+        <ShareDialog document={initial} onClose={() => setSharing(false)} />
+      )}
     </div>
   );
 }

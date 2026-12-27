@@ -36,8 +36,8 @@ export default function SignInPage() {
       <FileText className="text-accent" size={36} strokeWidth={1.75} />
       <h1 className="mt-4 text-3xl font-semibold tracking-tight">Ajaia Docs</h1>
       <p className="mt-2 text-muted">
-        Pick a person to sign in. Open a second browser as someone else to try
-        sharing.
+        Pick a person to sign in. To try sharing, open a private window and sign
+        in as someone else.
       </p>
 
       <div className="mt-8 space-y-3">
