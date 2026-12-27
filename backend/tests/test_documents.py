@@ -99,6 +99,17 @@ def test_old_version_cannot_overwrite_newer_work(sign_in):
     assert current["version"] == 2
 
 
+def test_retry_after_a_lost_reply_is_not_a_conflict(sign_in):
+    sara = sign_in("sara")
+    document_id = create(sara)["id"]
+    save(sara, document_id, FORMATTED, 1)
+
+    retry = save(sara, document_id, FORMATTED, 1)
+
+    assert retry.status_code == 200
+    assert retry.json()["version"] == 2
+
+
 def test_other_users_cannot_reach_a_private_document(sign_in):
     sara, omar = sign_in("sara"), sign_in("omar")
     document_id = create(sara)["id"]

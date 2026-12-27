@@ -82,7 +82,7 @@ def rename_document(
 def save_content(
     document_id: uuid.UUID, body: DocumentContentIn, user: CurrentUser, db: DbSession
 ) -> SaveResult:
-    open_document(db, document_id, user)
+    document, _role = open_document(db, document_id, user)
     try:
         content = clean_document(body.content)
     except InvalidContent as error:
@@ -98,6 +98,11 @@ def save_content(
         .execution_options(synchronize_session=False)
     )
     if result.rowcount == 0:
+        # If an earlier save worked but its reply was lost, a retry arrives with
+        # the old version. The content is already stored, so that is a success.
+        db.refresh(document)
+        if document.content == content:
+            return SaveResult(version=document.version, updated_at=document.updated_at)
         raise AppError(
             409, "version_conflict", "This document changed since you opened it."
         )
