@@ -1,0 +1,25 @@
+[project]
+name = "ajaia-docs-backend"
+version = "0.1.0"
+description = "FastAPI backend for Ajaia Docs"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "fastapi>=0.169.1",
+    "psycopg[binary]>=3.3.11",
+    "python-dotenv>=1.2.5",
+    "sqlalchemy>=2.1.10",
+]
+
+[tool.vercel]
+entrypoint = "app.main:app"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "pytest>=9.2.0",
+    "uvicorn>=0.58.0",
+]
