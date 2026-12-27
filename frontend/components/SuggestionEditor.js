@@ -12,7 +12,6 @@ import DocumentHeader from "@/components/DocumentHeader";
 import DocumentTitle from "@/components/DocumentTitle";
 import EditorToolbar from "@/components/EditorToolbar";
 import Notice from "@/components/Notice";
-import RoleBadge from "@/components/RoleBadge";
 import SuggestionList from "@/components/SuggestionList";
 
 const LEAVE_WARNING = "Your suggestion has not been sent. Leave and lose it?";
@@ -87,24 +86,25 @@ export default function SuggestionEditor({ document: initial, onReload }) {
           <DocumentTitle initialTitle={initial.title} canEdit={false} />
         }
         actions={
-          <>
-            <span className="max-sm:hidden">
-              <RoleBadge role={initial.role} />
-            </span>
-            <button
-              className="button button-primary"
-              onClick={() => setSending(true)}
-              disabled={!hasDraft || isOutdated}
-            >
-              <Send size={16} />
-              <span className="max-sm:sr-only">Send suggestion</span>
-            </button>
-          </>
+          <button
+            className="button button-primary"
+            onClick={() => setSending(true)}
+            disabled={!hasDraft || isOutdated}
+          >
+            <Send size={16} />
+            <span className="max-sm:sr-only">Send suggestion</span>
+          </button>
         }
-        toolbar={editor ? <EditorToolbar editor={editor} /> : <span />}
+        toolbar={
+          editor ? (
+            <EditorToolbar editor={editor} role="suggester" />
+          ) : (
+            <span />
+          )
+        }
       />
 
-      <main className="mx-auto max-w-[816px] space-y-4 px-3 py-6 sm:py-10">
+      <main className="mx-auto max-w-[840px] space-y-4 px-3 py-3">
         {isOutdated ? (
           <ConflictNotice
             explanation="Your suggestion was based on an older version, so it was not sent."

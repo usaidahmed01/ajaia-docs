@@ -100,7 +100,7 @@ export default function DocumentEditor({ document: initial, onReload }) {
             )}
             {isOwner ? (
               <button
-                className="button button-primary max-sm:w-10 max-sm:px-0"
+                className="button button-soft max-sm:w-10 max-sm:px-0"
                 aria-label="Share"
                 onClick={() => setSharing(true)}
               >
@@ -108,14 +108,17 @@ export default function DocumentEditor({ document: initial, onReload }) {
                 <span className="hidden sm:inline">Share</span>
               </button>
             ) : (
-              <RoleBadge role={initial.role} />
+              !canEdit && <RoleBadge role={initial.role} asMode />
             )}
           </>
         }
-        toolbar={canEdit && (editor ? <EditorToolbar editor={editor} /> : <span />)}
+        toolbar={
+          canEdit &&
+          (editor ? <EditorToolbar editor={editor} role="editor" /> : <span />)
+        }
       />
 
-      <main className="mx-auto max-w-[816px] space-y-4 px-3 py-6 sm:py-10">
+      <main className="mx-auto max-w-[840px] space-y-4 px-3 py-3">
         {!isOwner && (
           <p className="text-sm text-muted">
             Shared by {initial.owner.name}

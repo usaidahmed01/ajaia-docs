@@ -92,9 +92,8 @@ function Review({ document, suggestion, documentUrl, apiPath, onReload }) {
       <title>{`Suggestion for ${document.title} - Ajaia Docs`}</title>
       <DocumentHeader
         backTo={documentUrl}
-        backLabel="Back to the document"
         title={
-          <h1 className="truncate px-2 text-lg font-semibold">
+          <h1 className="min-w-0 truncate px-2 text-lg">
             {document.title}
           </h1>
         }
@@ -122,7 +121,7 @@ function Review({ document, suggestion, documentUrl, apiPath, onReload }) {
         }
       />
 
-      <main className="mx-auto max-w-[816px] space-y-4 px-3 py-6 sm:py-10">
+      <main className="mx-auto max-w-[840px] space-y-4 px-3 py-3">
         {error && <Notice>{error}</Notice>}
         {suggestion.is_outdated && (
           <p className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">

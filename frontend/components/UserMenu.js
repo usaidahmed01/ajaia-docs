@@ -1,45 +1,44 @@
 "use client";
 
-import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { LogOut } from "lucide-react";
+import { ArrowLeftRight } from "lucide-react";
 import { api } from "@/lib/api";
 import Avatar from "@/components/Avatar";
+import Menu from "@/components/Menu";
 import { useUser } from "@/components/SessionProvider";
 
 export default function UserMenu({ beforeSignOut }) {
   const user = useUser();
   const router = useRouter();
-  const [busy, setBusy] = useState(false);
 
   async function signOut() {
-    setBusy(true);
+    if (beforeSignOut && !(await beforeSignOut())) return;
     try {
-      if (beforeSignOut && !(await beforeSignOut())) return;
       await api("/auth/logout", { method: "POST" });
       router.push("/");
     } catch (error) {
       window.alert(error.message);
-    } finally {
-      setBusy(false);
     }
   }
 
   return (
-    <div className="flex items-center gap-2">
-      <span className="max-sm:hidden">
-        <Avatar name={user.name} />
-      </span>
-      <span className="hidden text-sm font-medium md:inline">{user.name}</span>
-      <button
-        className="icon-button"
-        onClick={signOut}
-        disabled={busy}
-        aria-label="Switch user"
-        title="Switch user"
-      >
-        <LogOut size={18} />
-      </button>
-    </div>
+    <Menu
+      label={`Account: ${user.name}`}
+      title={user.name}
+      align="end"
+      className="shrink-0 rounded-full p-1 hover:bg-hover"
+      header={
+        <div className="mb-2 flex items-center gap-3 border-b border-line px-4 pt-2 pb-4">
+          <Avatar name={user.name} size="size-10 text-sm" />
+          <span className="min-w-0 text-sm">
+            <span className="block truncate font-medium">{user.name}</span>
+            <span className="block truncate text-muted">{user.email}</span>
+          </span>
+        </div>
+      }
+      items={[{ label: "Switch user", icon: ArrowLeftRight, onSelect: signOut }]}
+    >
+      <Avatar name={user.name} />
+    </Menu>
   );
 }

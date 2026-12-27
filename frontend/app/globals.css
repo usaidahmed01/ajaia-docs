@@ -2,16 +2,19 @@
 
 @theme inline {
   --font-sans: var(--font-ui);
-  --font-page: var(--font-document);
+  --font-page: Arial, Helvetica, sans-serif;
 
-  --color-canvas: #eef1f5;
+  --color-canvas: #f8fafd;
   --color-surface: #ffffff;
-  --color-line: #d9dfe8;
-  --color-ink: #141b2d;
-  --color-muted: #566176;
-  --color-accent: #2743d2;
-  --color-accent-strong: #1c32a6;
-  --color-accent-soft: #e6eafc;
+  --color-strip: #edf1f7;
+  --color-toolbar: #e9eff8;
+  --color-hover: #e8ebf0;
+  --color-line: #cfd5de;
+  --color-ink: #1f2328;
+  --color-muted: #565e69;
+  --color-accent: #0b57d0;
+  --color-accent-strong: #0842a0;
+  --color-accent-soft: #d3e3fd;
 }
 
 @layer base {
@@ -20,8 +23,7 @@
     color: var(--color-ink);
   }
 
-  button:not(:disabled),
-  select:not(:disabled) {
+  button:not(:disabled) {
     cursor: pointer;
   }
 
@@ -37,48 +39,57 @@
 
 @layer components {
   .button {
-    @apply inline-flex h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium whitespace-nowrap transition-colors disabled:opacity-50;
+    @apply inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-full px-5 text-sm font-medium whitespace-nowrap transition-colors disabled:opacity-45;
   }
   .button-primary {
     @apply bg-accent text-white hover:bg-accent-strong;
   }
+  .button-soft {
+    @apply bg-accent-soft text-[#062e6f] hover:bg-[#c1d7fb];
+  }
   .button-secondary {
-    @apply border border-line bg-surface hover:bg-canvas;
+    @apply border border-[#747b86] bg-surface text-accent hover:bg-canvas;
   }
   .button-danger {
     @apply bg-red-700 text-white hover:bg-red-800;
   }
   .icon-button {
-    @apply inline-flex size-10 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:bg-canvas hover:text-ink disabled:opacity-40;
+    @apply inline-flex size-10 shrink-0 items-center justify-center rounded-full text-[#444b55] transition-colors hover:bg-hover disabled:opacity-40;
   }
 
+  .menu {
+    @apply fixed m-0 max-h-[70vh] w-max max-w-[min(20rem,calc(100vw-1rem))] min-w-48 overflow-y-auto rounded-lg border-0 bg-surface py-2 text-ink shadow-[0_2px_6px_2px_rgb(60_64_67/0.15),0_1px_2px_rgb(60_64_67/0.3)];
+    inset: auto;
+  }
+
+  /* A sheet of paper, 816px wide like US Letter at 96 pixels per inch. */
   .page {
-    @apply rounded-sm border border-line bg-surface px-6 py-10 shadow-sm sm:px-20 sm:py-20;
+    @apply min-h-[70vh] border border-line bg-surface px-6 py-10 sm:min-h-[1056px] sm:p-24;
   }
 
   /* The writing area. The same styles show documents in read-only views. */
   .document-text {
-    @apply font-page text-[1.0625rem] leading-[1.75] break-words;
+    @apply font-page text-[14.67px] leading-[1.6] break-words;
   }
   .document-text > :first-child {
     margin-top: 0;
   }
   .document-text p {
-    margin-top: 0.75em;
+    margin-top: 0.6em;
   }
   .document-text h1 {
-    @apply mt-[1.1em] text-[2rem] leading-tight font-semibold tracking-tight;
+    @apply mt-[1em] text-[26.67px] leading-tight;
   }
   .document-text h2 {
-    @apply mt-[1.2em] text-2xl leading-snug font-semibold;
+    @apply mt-[1.1em] text-[21.33px] leading-snug;
   }
   .document-text h3 {
-    @apply mt-[1.2em] text-lg leading-snug font-semibold;
+    @apply mt-[1.1em] text-[18.67px] leading-snug text-[#434343];
   }
   .document-text ul,
   .document-text ol {
-    margin-top: 0.75em;
-    padding-left: 1.6em;
+    margin-top: 0.6em;
+    padding-left: 2.2em;
   }
   .document-text ul {
     list-style: disc;
@@ -89,14 +100,17 @@
   .document-text ol {
     list-style: decimal;
   }
+  .document-text ol ol {
+    list-style: lower-alpha;
+  }
   .document-text li p,
   .document-text li > ul,
   .document-text li > ol {
-    margin-top: 0.25em;
+    margin-top: 0.15em;
   }
 
   .document-text .tiptap {
-    min-height: 55vh;
+    min-height: 50vh;
     outline: none;
   }
   .document-text .tiptap > :first-child {
@@ -106,7 +120,7 @@
     content: attr(data-placeholder);
     float: left;
     height: 0;
-    color: #6b7589;
+    color: #69717d;
     pointer-events: none;
   }
 }
@@ -118,6 +132,11 @@
   text-decoration: none;
   border-bottom: 2px solid #15803d;
 }
+.comparison del {
+  background: #fde2e1;
+  color: #8a1c1c;
+  text-decoration: line-through;
+}
 .comparison-line :is(p, h1, h2, h3) {
   margin-top: 0;
 }
@@ -128,12 +147,7 @@
   margin-top: 0.1em;
 }
 .comparison-line:is([data-style="h1"], [data-style="h2"], [data-style="h3"]) {
-  margin-top: 1.5em;
-}
-.comparison del {
-  background: #fde2e1;
-  color: #8a1c1c;
-  text-decoration: line-through;
+  margin-top: 1.2em;
 }
 
 @media (prefers-reduced-motion: reduce) {

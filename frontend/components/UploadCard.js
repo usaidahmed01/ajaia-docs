@@ -5,11 +5,10 @@ import { useRouter } from "next/navigation";
 import { Upload } from "lucide-react";
 import { api } from "@/lib/api";
 import Dialog from "@/components/Dialog";
+import StartCard from "@/components/StartCard";
 
 const FILE_TYPES = [".txt", ".md", ".docx"];
 const MAX_BYTES = 2 * 1024 * 1024;
-
-export const UPLOAD_HINT = "Upload a .txt, .md or .docx file, up to 2 MB.";
 
 /** Quick checks before sending. The server checks everything again. */
 function findProblem(file) {
@@ -21,7 +20,7 @@ function findProblem(file) {
   return null;
 }
 
-export default function UploadButton({ onError }) {
+export default function UploadCard({ onError }) {
   const router = useRouter();
   const input = useRef(null);
   const [busy, setBusy] = useState(false);
@@ -65,14 +64,13 @@ export default function UploadButton({ onError }) {
         aria-label="File to upload"
         className="hidden"
       />
-      <button
-        className="button button-secondary"
-        onClick={() => input.current.click()}
+      <StartCard
+        icon={Upload}
+        label={busy ? "Uploading..." : "Upload a file"}
+        hint=".txt, .md, .docx (2 MB)"
         disabled={busy}
-        title={UPLOAD_HINT}
-      >
-        <Upload size={18} /> {busy ? "Uploading..." : "Upload file"}
-      </button>
+        onClick={() => input.current.click()}
+      />
 
       {imported && (
         <Dialog

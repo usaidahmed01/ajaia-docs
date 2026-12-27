@@ -40,7 +40,8 @@ export default function SuggestionsButton({ documentId, initialCount, onOpen }) 
   return (
     <>
       <button
-        className="button button-secondary max-lg:px-3"
+        className="button gap-1.5 px-3 text-[#444b55] hover:bg-hover"
+        title="Suggestions"
         onClick={open}
         aria-label={`Suggestions, ${count} waiting`}
       >

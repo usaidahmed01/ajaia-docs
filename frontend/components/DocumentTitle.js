@@ -35,7 +35,7 @@ export default function DocumentTitle({
     return (
       <>
         <title>{`${saved} - Ajaia Docs`}</title>
-        <h1 className="truncate px-2 text-lg font-semibold">{saved}</h1>
+        <h1 className="min-w-0 truncate px-2 text-lg">{saved}</h1>
       </>
     );
   }
@@ -53,7 +53,7 @@ export default function DocumentTitle({
         onKeyDown={(event) => {
           if (event.key === "Enter") event.currentTarget.blur();
         }}
-        className="h-10 w-full min-w-0 truncate rounded-lg px-2 text-lg font-semibold hover:bg-canvas"
+        className="h-8 max-w-full min-w-0 truncate rounded border border-transparent px-2 text-lg [field-sizing:content] hover:border-[#747b86]"
       />
     </>
   );

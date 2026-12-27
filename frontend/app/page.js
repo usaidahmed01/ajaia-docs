@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, FileText } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { api } from "@/lib/api";
 import Avatar from "@/components/Avatar";
+import DocumentIcon from "@/components/DocumentIcon";
 import Notice from "@/components/Notice";
 
 export default function SignInPage() {
@@ -33,8 +34,8 @@ export default function SignInPage() {
 
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-5 py-12">
-      <FileText className="text-accent" size={36} strokeWidth={1.75} />
-      <h1 className="mt-4 text-3xl font-semibold tracking-tight">Ajaia Docs</h1>
+      <DocumentIcon size={44} />
+      <h1 className="mt-4 text-3xl">Ajaia Docs</h1>
       <p className="mt-2 text-muted">
         Pick a person to sign in. To try sharing, open a private window and sign
         in as someone else.

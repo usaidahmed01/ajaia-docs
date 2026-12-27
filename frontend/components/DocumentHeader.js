@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
+import DocumentIcon from "@/components/DocumentIcon";
 import UserMenu from "@/components/UserMenu";
 
 /**
@@ -15,38 +16,41 @@ export default function DocumentHeader({
   actions,
   toolbar,
   canLeave,
-  backTo = "/documents",
-  backLabel = "Back to documents",
+  backTo,
 }) {
   const router = useRouter();
+  const target = backTo ?? "/documents";
+  const label = backTo ? "Back to the document" : "All documents";
 
-  async function goBack(event) {
+  async function leave(event) {
     if (!canLeave) return;
     event.preventDefault();
-    if (await canLeave()) router.push(backTo);
+    if (await canLeave()) router.push(target);
   }
 
   return (
-    <header className="sticky top-0 z-10 border-b border-line bg-surface">
-      <div className="flex h-16 items-center gap-2 px-3">
+    <header className="sticky top-0 z-10 bg-canvas pb-2">
+      <div className="flex h-16 items-center gap-1 px-2 sm:px-4">
         <Link
-          href={backTo}
-          onClick={goBack}
+          href={target}
+          onClick={leave}
           className="icon-button"
-          aria-label={backLabel}
-          title={backLabel}
+          aria-label={label}
+          title={label}
         >
-          <ArrowLeft size={20} />
+          {backTo ? <ArrowLeft size={20} /> : <DocumentIcon size={32} />}
         </Link>
-        <div className="min-w-0 max-w-xl flex-1">{title}</div>
-        {status}
-        <div className="ml-auto flex items-center gap-2">
+        <div className="flex min-w-0 flex-1 items-center gap-2">
+          {title}
+          {status}
+        </div>
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           {actions}
           <UserMenu beforeSignOut={canLeave} />
         </div>
       </div>
       {toolbar && (
-        <div className="flex min-h-12 justify-center border-t border-line">
+        <div className="mx-2 flex h-11 items-center rounded-full bg-toolbar px-2 sm:mx-4">
           {toolbar}
         </div>
       )}
