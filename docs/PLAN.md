@@ -2,7 +2,7 @@
 
 A lightweight collaborative document editor for the Ajaia AI-Native Full Stack Developer assignment.
 
-**Status:** Phases 0 to 3 are built: sign-in, documents, editor, autosave, sharing and file import. Suggest and approve is next. "Ajaia Docs" is a working name.
+**Status:** Phases 0 to 4 are built, including Suggest and approve. Polish and submission are next. "Ajaia Docs" is a working name.
 
 ## 1. The product in one paragraph
 
@@ -248,7 +248,7 @@ Errors share one shape, with a message that is safe to show the user:
 | FastAPI problem on Vercel | Deploy first, switch to Next.js if needed |
 | Local Python (3.14, 3.15) differs from Vercel's version | Pin one version that Vercel supports, and confirm it in phase 0 |
 | Word files with complex layouts | Import text, headings, basic formatting and lists, and report what was dropped |
-| Comparison misses formatting-only changes | Show a clear "formatting changed" label |
+| Comparison misses formatting-only changes | Show the old words removed and the same words added with their new formatting |
 | Demo data gets messed up by visitors | One command restores the sample data |
 | Running out of time | Time rules and cut order above |
 
