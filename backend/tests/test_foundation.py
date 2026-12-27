@@ -1,58 +1,36 @@
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
-from sqlalchemy.pool import StaticPool
 
-from app.config import resolve_database_url
-from app.db import get_db
+from app.config import resolve_database_url, resolve_session_secret
 from app.main import app
-from app.seed import create_tables, seed_users
+from app.seed import seed_users
 
 
-@pytest.fixture
-def engine():
-    engine = create_engine(
-        "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
-    )
-    yield engine
-    engine.dispose()
-
-
-@pytest.fixture
-def client(engine):
-    def override_db():
-        with Session(engine) as session:
-            yield session
-
-    app.dependency_overrides[get_db] = override_db
-    yield TestClient(app)
-    app.dependency_overrides.clear()
-
-
-def test_health_and_seeded_users(client, engine):
-    create_tables(engine)
+def test_health_and_seeded_users(engine):
     with Session(engine) as session:
-        seed_users(session)
-        seed_users(session)  # Seeding twice must not duplicate anyone.
+        seed_users(session)  # Seeding again must not duplicate anyone.
+    client = TestClient(app)
 
     assert client.get("/api/health").json() == {"status": "ok", "database": "sqlite"}
     names = [user["name"] for user in client.get("/api/auth/demo-users").json()]
     assert names == ["Ben Carter", "Lina Torres", "Omar Malik", "Sara Khan"]
 
 
-def test_database_failure_returns_a_safe_message(client):
-    # No tables were created, so the query fails.
-    response = client.get("/api/auth/demo-users")
+def test_database_failure_returns_a_safe_message(empty_engine):
+    # There are no tables, so the query fails.
+    response = TestClient(app).get("/api/auth/demo-users")
 
     assert response.status_code == 503
     assert response.json()["error"]["code"] == "database_unavailable"
     assert "SELECT" not in response.text
 
 
-def test_deployed_app_refuses_to_fall_back_to_sqlite():
+def test_deployed_app_refuses_unsafe_defaults():
     with pytest.raises(RuntimeError):
         resolve_database_url("", is_deployed=True)
+    with pytest.raises(RuntimeError):
+        resolve_session_secret("", is_deployed=True)
 
 
 @pytest.mark.parametrize("scheme", ["postgres", "postgresql"])

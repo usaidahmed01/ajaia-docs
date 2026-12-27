@@ -5,6 +5,7 @@ description = "FastAPI backend for Ajaia Docs"
 requires-python = ">=3.14,<3.15"
 dependencies = [
     "fastapi>=0.169.1",
+    "itsdangerous>=2.2.0",
     "pg8000>=1.31.8",
     "python-dotenv>=1.2.5",
     "sqlalchemy>=2.1.10",

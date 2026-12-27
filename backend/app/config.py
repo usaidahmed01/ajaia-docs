@@ -31,3 +31,17 @@ def resolve_database_url(raw_url: str | None, is_deployed: bool) -> str:
 
 
 DATABASE_URL = resolve_database_url(os.getenv("DATABASE_URL"), IS_DEPLOYED)
+
+
+def resolve_session_secret(raw_secret: str | None, is_deployed: bool) -> str:
+    """Return the key that signs session cookies."""
+    secret = (raw_secret or "").strip()
+    if secret:
+        return secret
+    if is_deployed:
+        # A known default would let anyone forge a session.
+        raise RuntimeError("SESSION_SECRET must be set in a deployed environment.")
+    return "local-development-only"
+
+
+SESSION_SECRET = resolve_session_secret(os.getenv("SESSION_SECRET"), IS_DEPLOYED)
