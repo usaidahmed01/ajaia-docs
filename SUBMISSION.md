@@ -7,7 +7,7 @@
 
 | Item | Where |
 | --- | --- |
-| Source code | `frontend/` and `backend/` |
+| Source code | `source-code.zip` in the Drive folder, or the GitHub link above |
 | Setup, supported files and test accounts | `README.md` |
 | Architecture note | `docs/ARCHITECTURE.md` |
 | AI workflow note | `docs/AI_WORKFLOW.md` |
@@ -48,6 +48,7 @@ The demo is public, so another visitor may already have reviewed the sample sugg
 - A suggestion is accepted or rejected as a whole.
 - A suggestion that has not been sent is lost if the page is closed. The browser warns first.
 - Images, tables and links are not supported. Uploads keep the text and say what was left out.
+- Text colors and font choices were left out on purpose, to spend the time on saving, sharing and suggestions.
 - Sign-in uses demo accounts only.
 
 ## With another 2 to 4 hours
